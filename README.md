@@ -139,12 +139,12 @@ The details come from the session's transcript (`GET /api/sessions/<id>/detail`)
 
 ## Open in Claude (desktop app)
 
-The desktop app keeps a small record for each Code session in `%APPDATA%\Claude\claude-code-sessions\…\local_<id>.json`. Each record links the app's own id (`local_…`) to the transcript id, and holds the sidebar title and the app's archive flag. The server reads these every 10 s. Because of them:
+The desktop app keeps a small record for each Code session in `%APPDATA%\Claude\claude-code-sessions\…\local_<id>.json`. The Microsoft Store (MSIX) build keeps them in `%LOCALAPPDATA%\Claude-Data\claude_<publisher id>\claude-code-sessions` instead: set the user environment variable `CC_DESKTOP_SESSIONS` to that folder and restart the board, or no session gets the button. Each record links the app's own id (`local_…`) to the transcript id, and holds the sidebar title and the app's archive flag. The server reads these every 10 s. Because of them:
 - Session titles match the desktop sidebar.
 - Sessions you archive in the app are treated as archived here too.
 - Every desktop session gets an **Open in Claude** button: on its board card, on the Focus page, and as a ↗ icon in the Sessions table.
 
-Clicking it asks the server to open `claude://code/continue?session=local_<id>`, the same link the app uses in its own Windows jump list. On Windows the server opens it with `rundll32 url.dll,FileProtocolHandler`. `explorer.exe <link>`, run from the background server, did nothing. The server only opens ids the app itself recorded. Sessions started in a terminal don't have one; use **Copy resume command** for those.
+Clicking it sends the browser to `claude://code/continue?session=local_<id>`, the same link the app uses in its own Windows jump list; the first time, the browser asks whether to open Claude (tick "always allow"). Only ids the app itself recorded get a button. The server no longer launches the link itself: its old `rundll32 url.dll,FileProtocolHandler` route is a pattern endpoint security (SentinelOne) treats as suspicious. Sessions started in a terminal don't have one; use **Copy resume command** for those.
 
 ## Sessions (table)
 

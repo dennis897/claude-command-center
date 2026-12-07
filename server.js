@@ -1339,19 +1339,6 @@ const server = http.createServer((req, res) => {
       json(res, 204);
     }).catch(() => json(res, 400, { error: 'bad request' }));
   }
-  // Open a session in the Claude desktop app. Only an id the app itself recorded can be
-  // opened, and the link is fixed: claude://code/continue?session=local_<id>.
-  const om = /^\/api\/sessions\/([\w-]+)\/open-in-app$/.exec(url.pathname);
-  if (om && req.method === 'POST') {
-    const dk = desktopByCli.get(om[1]);
-    if (!dk || !LOCAL_ID.test(dk.localId)) return json(res, 404, { error: 'This session is not one of the desktop app\'s sessions' });
-    const link = `claude://code/continue?session=${dk.localId}`;
-    // On Windows, url.dll's FileProtocolHandler hands the link to the registered app the
-    // way a click would. (explorer.exe <link> launched from a background process did not.)
-    const [cmd, args] = process.platform === 'win32' ? ['rundll32.exe', ['url.dll,FileProtocolHandler', link]] : process.platform === 'darwin' ? ['open', [link]] : ['xdg-open', [link]];
-    execFile(cmd, args, { windowsHide: true }, () => {});
-    return json(res, 200, { opened: dk.localId });
-  }
   // Open this dashboard in the default browser (the desktop pane's buttons use this),
   // optionally at one session's Focus page.
   if (url.pathname === '/api/open-dashboard' && req.method === 'POST') {
